@@ -8,7 +8,7 @@ def main() -> None:
         llm_client=OpenAIChatClient(),
         tools=(TimeTool(), WeatherTool()),
     )
-    response = agent.run("What time is it in New York, and what's the weather like there?")
+    response = agent.run("What time is it in Germany, and what's the weather like there?")
     print(f"Agent response: {response}")
 
 

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A git-graph-style animation comparing agent memory experiment outcomes."
+    />
+    <title>Memory experiment — ReAct Agent.xlsx</title>
+    <style>
+      :root {
+        color-scheme: light;
+        background: #f0f2f1;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-items: center;
+        background: #f0f2f1;
+      }
+
+      main {
+        width: min(100vw, 56.25vh);
+        aspect-ratio: 9 / 16;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 8px 36px #172b201a;
+      }
+
+      svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      text {
+        font-family: inherit;
+      }
+
+      .branch-label {
+        fill: #5d6b60;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+      }
+
+      .score {
+        fill: #242a25;
+        font-size: 64px;
+        font-weight: 720;
+        letter-spacing: -2px;
+      }
+
+      .score-caption {
+        fill: #647068;
+        font-size: 19px;
+      }
+
+      .run-cell {
+        fill: #ebedf0;
+        stroke: #fff;
+        stroke-width: 2;
+        opacity: 0;
+        animation: cell-in 0.35s ease-out forwards;
+      }
+
+      .run-cell.success {
+        fill: #39a85b;
+      }
+
+      .run-cell.failure {
+        fill: #d65b55;
+      }
+
+      .legend {
+        fill: #4a554d;
+        font-size: 18px;
+        font-weight: 620;
+      }
+
+      .footer {
+        fill: #647068;
+        font-size: 18px;
+      }
+
+      @keyframes cell-in {
+        from {
+          opacity: 0;
+          transform: scale(0.4);
+          transform-origin: center;
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main aria-label="Animated contribution graph of the agent memory experiment">
+      <svg
+        viewBox="0 0 1080 1920"
+        role="img"
+        aria-labelledby="title description"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <title id="title">Memory changes everything</title>
+        <desc id="description">
+          Each square represents one run. Full history: 28 successes and two
+          failures. Latest observation only: zero successes.
+        </desc>
+        <defs>
+          <pattern id="cells" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M48 0H0V48" fill="none" stroke="#e8ece8" stroke-width="1" />
+          </pattern>
+        </defs>
+
+        <rect width="1080" height="1920" fill="#fff" />
+        <rect width="1080" height="1920" fill="url(#cells)" opacity=".55" />
+
+        <rect width="1080" height="58" fill="#217346" />
+        <text x="34" y="37" fill="#fff" font-size="21" font-weight="650">
+          ReAct Agent.xlsx
+        </text>
+        <text x="1045" y="37" fill="#e2f0e5" font-size="16" text-anchor="end">
+          Saved
+        </text>
+        <rect y="58" width="1080" height="50" fill="#f5f7f5" />
+        <text x="36" y="90" fill="#217346" font-size="17" font-weight="700">File</text>
+        <text x="112" y="90" fill="#344038" font-size="17" font-weight="650">Home</text>
+        <text x="195" y="90" fill="#69756c" font-size="17">Insert</text>
+        <text x="284" y="90" fill="#69756c" font-size="17">Page Layout</text>
+        <text x="420" y="90" fill="#69756c" font-size="17">View</text>
+        <line x1="0" y1="108" x2="1080" y2="108" stroke="#d7ded8" stroke-width="2" />
+
+        <text x="94" y="220" fill="#242a25" font-size="56" font-weight="740">
+          Memory changes everything
+        </text>
+
+        <text x="325" y="330" class="branch-label" text-anchor="middle">
+          FULL HISTORY
+        </text>
+        <text x="755" y="330" class="branch-label" text-anchor="middle">
+          LATEST ONLY
+        </text>
+
+        <g id="full-runs" aria-label="Full history: 28 successful runs and 2 failed runs"></g>
+        <g id="trimmed-runs" aria-label="Latest observation only: 30 failed runs"></g>
+
+        <text x="325" y="900" class="score" text-anchor="middle">28/30</text>
+        <text x="755" y="900" class="score" text-anchor="middle">0/30</text>
+        <text x="325" y="940" class="score-caption" text-anchor="middle">
+          succeeded
+        </text>
+        <text x="755" y="940" class="score-caption" text-anchor="middle">
+          succeeded
+        </text>
+
+        <rect x="365" y="1065" width="24" height="24" rx="4" fill="#39a85b" />
+        <text x="401" y="1084" class="legend">Success</text>
+        <rect x="575" y="1065" width="24" height="24" rx="4" fill="#d65b55" />
+        <text x="611" y="1084" class="legend">Failure</text>
+
+        <text x="540" y="1170" class="footer" text-anchor="middle">
+          Each square is one run
+        </text>
+
+        <rect y="1870" width="1080" height="50" fill="#f5f7f5" />
+        <line x1="0" y1="1870" x2="1080" y2="1870" stroke="#d7ded8" stroke-width="2" />
+        <rect x="76" y="1870" width="186" height="50" fill="#fff" stroke="#d7ded8" />
+        <line x1="76" y1="1866" x2="262" y2="1866" stroke="#217346" stroke-width="5" />
+        <text x="169" y="1902" fill="#217346" font-size="17" font-weight="700" text-anchor="middle">
+          Experiment 1
+        </text>
+        <text x="286" y="1902" fill="#657168" font-size="16">Memory</text>
+        <text x="26" y="1902" fill="#657168" font-size="16">+</text>
+      </svg>
+    </main>
+    <script>
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const totalRuns = 30;
+      const cellSize = 36;
+      const gap = 7;
+      const pitch = cellSize + gap;
+      const firstY = 500;
+
+      function addRunMarkers(groupId, successCount) {
+        const group = document.getElementById(groupId);
+        const centerX = groupId === "full-runs" ? 325 : 755;
+        const firstX = centerX - (6 * pitch - gap) / 2;
+        for (let index = 0; index < totalRuns; index += 1) {
+          const outcome = index < successCount ? "success" : "failure";
+          const cell = document.createElementNS(svgNamespace, "rect");
+          const column = Math.floor(index / 5);
+          const row = index % 5;
+          cell.setAttribute("class", `run-cell ${outcome}`);
+          cell.setAttribute("x", String(firstX + column * pitch));
+          cell.setAttribute("y", String(firstY + row * pitch));
+          cell.setAttribute("width", String(cellSize));
+          cell.setAttribute("height", String(cellSize));
+          cell.setAttribute("rx", "5");
+          cell.style.animationDelay = `${index * 0.055}s`;
+          group.append(cell);
+        }
+      }
+
+      addRunMarkers("full-runs", 28);
+      addRunMarkers("trimmed-runs", 0);
+    </script>
+  </body>
+</html>

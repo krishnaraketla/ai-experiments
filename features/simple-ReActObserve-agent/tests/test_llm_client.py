@@ -2,6 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 
+from agent.models import AgentDecision
 from llm import OpenAIChatClient
 
 
@@ -26,6 +27,9 @@ class OpenAIChatClientTestCase(unittest.TestCase):
         self.patcher = patch("llm.client.requests.post")
         self.mock_post = self.patcher.start()
         self.addCleanup(self.patcher.stop)
+        self.key_patcher = patch("llm.client.OPENAI_API_KEY", "test-key")
+        self.key_patcher.start()
+        self.addCleanup(self.key_patcher.stop)
 
     def test_complete_returns_content(self):
         self.mock_post.return_value = FakeResponse()
@@ -58,6 +62,89 @@ class OpenAIChatClientTestCase(unittest.TestCase):
         self.mock_post.return_value = FakeResponse(payload={"choices": []})
         with self.assertRaises(RuntimeError):
             OpenAIChatClient().complete("hello")
+
+    def test_complete_returns_validated_model(self):
+        self.mock_post.return_value = FakeResponse(
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"action":"finish","answer":"Done"}'
+                        }
+                    }
+                ]
+            }
+        )
+
+        with patch("llm.client.OPENAI_API_KEY", "test-key"):
+            response = OpenAIChatClient().complete(
+                "hello", AgentDecision
+            )
+
+        self.assertIsInstance(response, AgentDecision)
+        self.assertEqual(response.action, "finish")
+        self.assertEqual(response.answer, "Done")
+
+        _, kwargs = self.mock_post.call_args
+        response_format = kwargs["json"]["response_format"]
+        self.assertEqual(response_format["type"], "json_schema")
+        self.assertEqual(
+            response_format["json_schema"]["schema"],
+            OpenAIChatClient._strict_json_schema(
+                AgentDecision.model_json_schema()
+            ),
+        )
+
+    def test_complete_retries_invalid_model_response(self):
+        invalid = FakeResponse(
+            {
+                "choices": [
+                    {"message": {"content": '{"action":"invalid"}'}}
+                ]
+            }
+        )
+        valid = FakeResponse(
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"action":"finish","answer":"Done"}'
+                        }
+                    }
+                ]
+            }
+        )
+        self.mock_post.side_effect = [invalid, valid]
+
+        with patch("llm.client.OPENAI_API_KEY", "test-key"):
+            response = OpenAIChatClient().complete(
+                "hello", AgentDecision
+            )
+
+        self.assertEqual(response.answer, "Done")
+        self.assertEqual(self.mock_post.call_count, 2)
+        first_prompt = self.mock_post.call_args_list[0].kwargs["json"]["messages"][0]["content"]
+        retry_prompt = self.mock_post.call_args_list[1].kwargs["json"]["messages"][0]["content"]
+        self.assertEqual(first_prompt, "hello")
+        self.assertIn("previous response was invalid", retry_prompt)
+
+    def test_complete_raises_after_validation_retries_exhausted(self):
+        invalid = FakeResponse(
+            {
+                "choices": [
+                    {"message": {"content": '{"action":"invalid"}'}}
+                ]
+            }
+        )
+        self.mock_post.side_effect = [invalid, invalid, invalid]
+
+        with patch("llm.client.OPENAI_API_KEY", "test-key"):
+            with self.assertRaisesRegex(
+                RuntimeError, "did not match AgentDecision"
+            ):
+                OpenAIChatClient().complete("hello", AgentDecision)
+
+        self.assertEqual(self.mock_post.call_count, 3)
 
 
 if __name__ == "__main__":

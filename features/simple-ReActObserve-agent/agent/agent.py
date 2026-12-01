@@ -1,16 +1,23 @@
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, TypeVar, overload
 
 from config import MAX_MEMORY_SIZE, MAX_TOOL_ITERATIONS
 from agent.models import AgentDecision
 from agent.tools import Tool
+from pydantic import BaseModel
 
 AGENT_PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "agent.md"
 
 
+T = TypeVar("T", bound=BaseModel)
+
+
 class LLMClient(Protocol):
-    def complete(self, prompt: str) -> str:
-        ...
+    @overload
+    def complete(self, prompt: str) -> str: ...
+
+    @overload
+    def complete(self, prompt: str, response_model: type[T]) -> T: ...
 
 
 class Agent:
@@ -42,9 +49,7 @@ class Agent:
                 "\n".join(context)
                 + f"\nAvailable tools:\n{tool_descriptions}\n"
             )
-            response = AgentDecision.model_validate_json(
-                self.llm_client.complete(prompt)
-            )
+            response = self.llm_client.complete(prompt, AgentDecision)
 
             if response.action == "finish":
                 if response.answer is None:

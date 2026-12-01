@@ -11,9 +11,11 @@ class FakeLLM:
         self.responses = responses
         self.calls = 0
 
-    def complete(self, prompt):
+    def complete(self, prompt, response_model=None):
         response = self.responses[self.calls]
         self.calls += 1
+        if response_model is not None:
+            return response_model.model_validate_json(response)
         return response
 
 
@@ -88,9 +90,9 @@ class AgentTestCase(unittest.TestCase):
                 super().__init__(responses)
                 self.prompts = []
 
-            def complete(self, prompt):
+            def complete(self, prompt, response_model=None):
                 self.prompts.append(prompt)
-                return super().complete(prompt)
+                return super().complete(prompt, response_model)
 
         recording_agent = self._agent_with_responses(
             [
